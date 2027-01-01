@@ -12,14 +12,10 @@ namespace Recipes.Controllers
         public async Task<IActionResult> Index() =>
             View(await db.Recipes.OrderBy(r => r.Title).ToListAsync());
 
-        [HttpGet("{slug}")]
-        public async Task<IActionResult> Details(string slug)
-        {
-            var recipe = await db.Recipes.FirstOrDefaultAsync(r => r.Slug == slug);
-            return recipe is null ? NotFound() : View(recipe);
-        }
+        [HttpGet("create", Order = 1)]
+        public IActionResult Create() => View(new Recipe());
 
-        [HttpPost("create")]
+        [HttpPost("create", Order = 1)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Recipe recipe, string? ingredientsText, string? stepsText)
         {
@@ -29,7 +25,7 @@ namespace Recipes.Controllers
             if (string.IsNullOrWhiteSpace(recipe.Slug))
                 recipe.Slug = GenerateSlug(recipe.Title);
 
-            ModelState.Remove(nameof(Recipe.Slug)); // Prevents [Required] error when left blank to auto-generate
+            ModelState.Remove(nameof(Recipe.Slug));
 
             if (!ModelState.IsValid)
             {
@@ -43,8 +39,7 @@ namespace Recipes.Controllers
             return RedirectToAction(nameof(Details), new { slug = recipe.Slug });
         }
 
-
-        [HttpGet("edit/{id:int}")]
+        [HttpGet("edit/{id:int}", Order = 1)]
         public async Task<IActionResult> Edit(int id)
         {
             var recipe = await db.Recipes.FindAsync(id);
@@ -55,20 +50,37 @@ namespace Recipes.Controllers
             return View(recipe);
         }
 
-        [HttpPost("edit/{id:int}")]
+        [HttpPost("edit/{id:int}", Order = 1)]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Recipe recipe, string ingredientsText, string stepsText)
+        public async Task<IActionResult> Edit(int id, Recipe recipe, string? ingredientsText, string? stepsText)
         {
             if (id != recipe.Id) return BadRequest();
 
             recipe.Ingredients = SplitLines(ingredientsText);
             recipe.Steps = SplitLines(stepsText);
 
-            if (!ModelState.IsValid) return View(recipe);
+            if (string.IsNullOrWhiteSpace(recipe.Slug))
+                recipe.Slug = GenerateSlug(recipe.Title);
+
+            ModelState.Remove(nameof(Recipe.Slug));
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.IngredientsText = ingredientsText;
+                ViewBag.StepsText = stepsText;
+                return View(recipe);
+            }
 
             db.Update(recipe);
             await db.SaveChangesAsync();
             return RedirectToAction(nameof(Details), new { slug = recipe.Slug });
+        }
+
+        [HttpGet("{slug}", Order = 2)]
+        public async Task<IActionResult> Details(string slug)
+        {
+            var recipe = await db.Recipes.FirstOrDefaultAsync(r => r.Slug == slug);
+            return recipe is null ? NotFound() : View(recipe);
         }
 
         private static List<string> SplitLines(string? text) =>

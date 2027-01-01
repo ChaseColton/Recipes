@@ -21,12 +21,21 @@ namespace Recipes.Controllers
         }
 
         [HttpGet("create")]
-        public IActionResult Create() => View(new Recipe());
+        public IActionResult Create()
+        {
+            if (!AdminController.IsAdmin(HttpContext.Session))
+                return RedirectToAction("Index", "Admin");
+
+            return View(new Recipe());
+        }
 
         [HttpPost("create")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Recipe recipe, string? ingredientsText, string? stepsText)
         {
+            if (!AdminController.IsAdmin(HttpContext.Session))
+                return RedirectToAction("Index", "Admin");
+
             recipe.Ingredients = SplitLines(ingredientsText);
             recipe.Steps = SplitLines(stepsText);
 
@@ -45,6 +54,9 @@ namespace Recipes.Controllers
         [HttpGet("edit/{id:int}")]
         public async Task<IActionResult> Edit(int id)
         {
+            if (!AdminController.IsAdmin(HttpContext.Session))
+                return RedirectToAction("Index", "Admin");
+
             var recipe = await db.Recipes.FindAsync(id);
             if (recipe is null) return NotFound();
 
@@ -57,6 +69,9 @@ namespace Recipes.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Recipe recipe, string? ingredientsText, string? stepsText)
         {
+            if (!AdminController.IsAdmin(HttpContext.Session))
+                return RedirectToAction("Index", "Admin");
+
             if (id != recipe.Id) return BadRequest();
 
             recipe.Ingredients = SplitLines(ingredientsText);
@@ -74,11 +89,13 @@ namespace Recipes.Controllers
             return RedirectToAction(nameof(Details), new { id = recipe.Id });
         }
 
-
         [HttpPost("delete/{id:int}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
+            if (!AdminController.IsAdmin(HttpContext.Session))
+                return RedirectToAction("Index", "Admin");
+
             var recipe = await db.Recipes.FindAsync(id);
             if (recipe is not null)
             {
@@ -88,7 +105,6 @@ namespace Recipes.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-
 
         private static List<string> SplitLines(string? text) =>
             (text ?? string.Empty)

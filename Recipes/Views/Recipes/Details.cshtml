@@ -1,13 +1,18 @@
-﻿@model Recipes.Models.Recipe
+﻿@using Recipes.Controllers
+@model Recipes.Models.Recipe
 @{
     ViewData["Title"] = Model.Title;
+    bool isAdmin = AdminController.IsAdmin(Context.Session);
 }
 
 <div class="container mt-4">
     <h1>@Model.Title</h1>
 
-    <h5 class="mt-3">Description:</h5>
-    <p>@Model.Description</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <h5 class="mt-3">Description:</h5>
+        <p>@Model.Description</p>
+    }
 
     <h5 class="mt-3">Ingredients:</h5>
     <ul>
@@ -25,6 +30,12 @@
         }
     </ol>
 
+    @if (!string.IsNullOrWhiteSpace(Model.OtherNotes))
+    {
+        <h5 class="mt-3">Other Notes:</h5>
+        <p style="white-space: pre-line;">@Model.OtherNotes</p>
+    }
+
     <div class="mt-3 d-flex flex-wrap gap-2">
         @if (!string.IsNullOrWhiteSpace(Model.ReferenceUrl))
         {
@@ -33,19 +44,22 @@
             </a>
         }
 
-        <a asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
-            Edit Recipe
-        </a>
+        @if (isAdmin)
+        {
+            <a asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                Edit Recipe
+            </a>
 
-        <form asp-controller="Recipes"
-              asp-action="Delete"
-              asp-route-id="@Model.Id"
-              method="post"
-              onsubmit="return confirm('Delete &quot;@Model.Title&quot;? This cannot be undone.');">
-            <button type="submit" class="btn btn-danger">
-                Delete Recipe
-            </button>
-        </form>
+            <form asp-controller="Recipes"
+                  asp-action="Delete"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  onsubmit="return confirm('Delete &quot;@Model.Title&quot;? This cannot be undone.');">
+                <button type="submit" class="btn btn-danger">
+                    Delete Recipe
+                </button>
+            </form>
+        }
 
         <a asp-controller="Recipes" asp-action="Index" class="btn btn-secondary">
             Back to Recipes

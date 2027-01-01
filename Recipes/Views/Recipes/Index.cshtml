@@ -1,12 +1,23 @@
-﻿@model IEnumerable<Recipes.Models.Recipe>
+﻿@using Recipes.Controllers
+@model IEnumerable<Recipes.Models.Recipe>
 @{
     ViewData["Title"] = "Recipes";
+    bool isAdmin = AdminController.IsAdmin(Context.Session);
 }
 
 <div class="container mt-4">
-    <h1 class="mb-4">Recipes</h1>
-
-    <a asp-action="Create" class="btn btn-success mb-3">+ Add Recipe</a>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Recipes</h1>
+        <div class="d-flex gap-2">
+            @if (isAdmin)
+            {
+                <a asp-controller="Recipes" asp-action="Create" class="btn btn-success">+ Add Recipe</a>
+            }
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">
+                @(isAdmin ? "Admin (Unlocked)" : "Admin")
+            </a>
+        </div>
+    </div>
 
     @if (!Model.Any())
     {

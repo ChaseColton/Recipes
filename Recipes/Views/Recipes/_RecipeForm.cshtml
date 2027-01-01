@@ -15,12 +15,6 @@
 </div>
 
 <div class="mb-3">
-    <label asp-for="ReferenceUrl" class="form-label fw-bold">Reference URL (optional)</label>
-    <input asp-for="ReferenceUrl" class="form-control" placeholder="https://..." />
-    <span asp-validation-for="ReferenceUrl" class="text-danger"></span>
-</div>
-
-<div class="mb-3">
     <label for="ingredientsText" class="form-label fw-bold">Ingredients (one per line)</label>
     <textarea id="ingredientsText" name="ingredientsText" rows="8" class="form-control" placeholder="1 lb chicken breasts&#10;1 diced yellow onion&#10;2 cloves garlic, minced">@ViewBag.IngredientsText</textarea>
 </div>
@@ -29,3 +23,16 @@
     <label for="stepsText" class="form-label fw-bold">Steps (one per line)</label>
     <textarea id="stepsText" name="stepsText" rows="8" class="form-control" placeholder="Add chicken and spices to slow cooker.&#10;Cook on LOW for 8 hours.&#10;Shred chicken and stir in cream cheese.">@ViewBag.StepsText</textarea>
 </div>
+
+<div class="mb-3">
+    <label asp-for="OtherNotes" class="form-label fw-bold">Other Notes (optional)</label>
+    <textarea asp-for="OtherNotes" rows="4" class="form-control" placeholder="Storage tips, substitutions, toppings, or variations..."></textarea>
+    <span asp-validation-for="OtherNotes" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ReferenceUrl" class="form-label fw-bold">Reference URL (optional)</label>
+    <input asp-for="ReferenceUrl" class="form-control" placeholder="https://..." />
+    <span asp-validation-for="ReferenceUrl" class="text-danger"></span>
+</div>
+

@@ -12,23 +12,16 @@ namespace Recipes.Controllers
         public async Task<IActionResult> Index() =>
             View(await db.Recipes.OrderBy(r => r.Title).ToListAsync());
 
+        [HttpGet("create", Order = 1)]
+        public IActionResult Create() => View(new Recipe());
+
         [HttpPost("create", Order = 1)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Recipe recipe, string? ingredientsText, string? stepsText)
         {
             recipe.Ingredients = SplitLines(ingredientsText);
             recipe.Steps = SplitLines(stepsText);
-
-            var baseSlug = GenerateSlug(string.IsNullOrWhiteSpace(recipe.Slug) ? recipe.Title : recipe.Slug);
-            var slug = baseSlug;
-            var counter = 2;
-            while (await db.Recipes.AnyAsync(r => r.Slug == slug))
-            {
-                slug = $"{baseSlug}-{counter++}";
-            }
-            recipe.Slug = slug;
-
-            ModelState.Remove(nameof(Recipe.Slug));
+            recipe.Slug = await GenerateUniqueSlugAsync(recipe.Title);
 
             if (!ModelState.IsValid)
             {
@@ -41,19 +34,6 @@ namespace Recipes.Controllers
             await db.SaveChangesAsync();
             return RedirectToAction(nameof(Details), new { slug = recipe.Slug });
         }
-
-        private static string GenerateSlug(string? text)
-        {
-            if (string.IsNullOrWhiteSpace(text)) return "recipe";
-
-            var cleaned = new string(text.ToLowerInvariant()
-                .Select(c => char.IsLetterOrDigit(c) ? c : '-')
-                .ToArray());
-
-            return string.Join("-", cleaned.Split('-', StringSplitOptions.RemoveEmptyEntries));
-        }
-
-
 
         [HttpGet("edit/{id:int}", Order = 1)]
         public async Task<IActionResult> Edit(int id)
@@ -74,11 +54,7 @@ namespace Recipes.Controllers
 
             recipe.Ingredients = SplitLines(ingredientsText);
             recipe.Steps = SplitLines(stepsText);
-
-            if (string.IsNullOrWhiteSpace(recipe.Slug))
-                recipe.Slug = GenerateSlug(recipe.Title);
-
-            ModelState.Remove(nameof(Recipe.Slug));
+            recipe.Slug = await GenerateUniqueSlugAsync(recipe.Title, recipe.Id);
 
             if (!ModelState.IsValid)
             {
@@ -99,13 +75,29 @@ namespace Recipes.Controllers
             return recipe is null ? NotFound() : View(recipe);
         }
 
+        private async Task<string> GenerateUniqueSlugAsync(string title, int? excludeId = null)
+        {
+            var cleaned = new string((title ?? "recipe").ToLowerInvariant()
+                .Select(c => char.IsLetterOrDigit(c) ? c : '-')
+                .ToArray());
+
+            var baseSlug = string.Join("-", cleaned.Split('-', StringSplitOptions.RemoveEmptyEntries));
+            if (string.IsNullOrEmpty(baseSlug)) baseSlug = "recipe";
+
+            var slug = baseSlug;
+            var counter = 2;
+
+            while (await db.Recipes.AnyAsync(r => r.Slug == slug && r.Id != excludeId))
+            {
+                slug = $"{baseSlug}-{counter++}";
+            }
+
+            return slug;
+        }
+
         private static List<string> SplitLines(string? text) =>
             (text ?? string.Empty)
                 .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .ToList();
-
-        private static string GenerateSlug(string title) =>
-            string.Join("-", title.ToLowerInvariant()
-                .Split([' ', '_', '/'], StringSplitOptions.RemoveEmptyEntries));
     }
 }

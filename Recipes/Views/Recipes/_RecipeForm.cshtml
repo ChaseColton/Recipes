@@ -9,13 +9,7 @@
 </div>
 
 <div class="mb-3">
-    <label asp-for="Slug" class="form-label fw-bold">URL Slug (optional)</label>
-    <input asp-for="Slug" class="form-control" placeholder="Leave blank to auto-generate from title" />
-    <span asp-validation-for="Slug" class="text-danger"></span>
-</div>
-
-<div class="mb-3">
-    <label asp-for="Description" class="form-label fw-bold"></label>
+    <label asp-for="Description" class="form-label fw-bold">Description (optional)</label>
     <textarea asp-for="Description" rows="3" class="form-control" placeholder="Short summary or cooking notes..."></textarea>
     <span asp-validation-for="Description" class="text-danger"></span>
 </div>

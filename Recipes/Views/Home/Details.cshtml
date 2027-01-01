@@ -46,11 +46,11 @@
 
         @if (isAdmin)
         {
-            <a asp-controller="Recipes" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+            <a asp-controller="Home" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
                 Edit Recipe
             </a>
 
-            <form asp-controller="Recipes"
+            <form asp-controller="Home"
                   asp-action="Delete"
                   asp-route-id="@Model.Id"
                   method="post"
@@ -61,7 +61,7 @@
             </form>
         }
 
-        <a asp-controller="Recipes" asp-action="Index" class="btn btn-secondary">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
             Back to Recipes
         </a>
     </div>

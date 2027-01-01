@@ -29,7 +29,7 @@ namespace Recipes.Controllers
             {
                 HttpContext.Session.SetString(SessionKey, "true");
                 TempData["StatusMessage"] = "Admin mode unlocked.";
-                return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/recipes");
+                return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");
             }
 
             TempData["ErrorMessage"] = "Invalid PIN.";
@@ -42,7 +42,7 @@ namespace Recipes.Controllers
         {
             HttpContext.Session.Remove(SessionKey);
             TempData["StatusMessage"] = "Admin mode locked.";
-            return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/recipes");
+            return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");
         }
 
         [HttpGet("backup")]
@@ -104,7 +104,7 @@ namespace Recipes.Controllers
 
             db.Database.EnsureCreated();
             TempData["StatusMessage"] = "Database restored successfully.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Home");
         }
 
         private string GetDbPath()

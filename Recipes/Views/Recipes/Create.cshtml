@@ -1,0 +1,21 @@
+﻿@model Recipes.Models.Recipe
+@{
+    ViewData["Title"] = "Add New Recipe";
+}
+
+<div class="container mt-4" style="max-width: 750px;">
+    <h1 class="mb-4">Add New Recipe</h1>
+
+    <form asp-action="Create" method="post">
+        <partial name="_RecipeForm" model="Model" />
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success">Save Recipe</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

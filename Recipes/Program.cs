@@ -1,29 +1,56 @@
+using Microsoft.EntityFrameworkCore;
+using Recipes.Data;
+using Recipes.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var homePath = Environment.GetEnvironmentVariable("HOME");
+var dataDir = !string.IsNullOrEmpty(homePath)
+    ? Path.Combine(homePath, "data")
+    : Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+
+Directory.CreateDirectory(dataDir);
+var dbPath = Path.Combine(dataDir, "recipes.db");
+
+builder.Services.AddDbContext<RecipesDbContext>(options =>
+    options.UseSqlite($"Data Source={dbPath}"));
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<RecipesDbContext>();
+    db.Database.EnsureCreated();
+
+    if (!db.Recipes.Any())
+    {
+        db.Recipes.AddRange(
+            new Recipe { Slug = "white-chili", Title = "White Chili", Description = "Creamy slow-cooker white chicken chili.", ReferenceUrl = "https://thechunkychef.com", Ingredients = ["1 lb chicken breasts", "24 oz chicken broth"], Steps = ["Cook on low 8 hours.", "Add cream cheese and serve."] },
+            new Recipe { Slug = "doro-wat", Title = "Doro Wat", Description = "Spicy Ethiopian chicken stew.", ReferenceUrl = "https://daringgourmet.com", Ingredients = ["3 lbs chicken", "1/4 cup berbere"], Steps = ["Simmer onions and spices.", "Cook chicken and add boiled eggs."] },
+            new Recipe { Slug = "pastel-de-choclo", Title = "Pastel de Choclo", Description = "Chilean beef and corn casserole.", ReferenceUrl = "https://lafujimama.com", Ingredients = ["1 lb ground beef", "40 oz corn kernels"], Steps = ["Brown beef filling.", "Top with pureed corn and bake at 350°F."] }
+        );
+        db.SaveChanges();
+    }
+}
+
+// --- Add these lines below so the web app starts and listens for requests ---
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthorization();
 
-app.MapStaticAssets();
-
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
-
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

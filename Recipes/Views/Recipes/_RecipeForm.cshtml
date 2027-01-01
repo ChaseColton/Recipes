@@ -1,0 +1,37 @@
+﻿@model Recipes.Models.Recipe
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label fw-bold"></label>
+    <input asp-for="Title" class="form-control" placeholder="e.g., Creamy White Chicken Chili" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Slug" class="form-label fw-bold">URL Slug (optional)</label>
+    <input asp-for="Slug" class="form-control" placeholder="Leave blank to auto-generate from title" />
+    <span asp-validation-for="Slug" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label fw-bold"></label>
+    <textarea asp-for="Description" rows="3" class="form-control" placeholder="Short summary or cooking notes..."></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ReferenceUrl" class="form-label fw-bold">Reference URL (optional)</label>
+    <input asp-for="ReferenceUrl" class="form-control" placeholder="https://..." />
+    <span asp-validation-for="ReferenceUrl" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label for="ingredientsText" class="form-label fw-bold">Ingredients (one per line)</label>
+    <textarea id="ingredientsText" name="ingredientsText" rows="8" class="form-control" placeholder="1 lb chicken breasts&#10;1 diced yellow onion&#10;2 cloves garlic, minced">@ViewBag.IngredientsText</textarea>
+</div>
+
+<div class="mb-3">
+    <label for="stepsText" class="form-label fw-bold">Steps (one per line)</label>
+    <textarea id="stepsText" name="stepsText" rows="8" class="form-control" placeholder="Add chicken and spices to slow cooker.&#10;Cook on LOW for 8 hours.&#10;Shred chicken and stir in cream cheese.">@ViewBag.StepsText</textarea>
+</div>

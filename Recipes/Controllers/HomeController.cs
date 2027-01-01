@@ -9,8 +9,27 @@ namespace Recipes.Controllers
     {
         [HttpGet("/")]
         [HttpGet("home")]
-        public async Task<IActionResult> Index() =>
-            View(await db.Recipes.OrderBy(r => r.Title).ToListAsync());
+        public async Task<IActionResult> Index(string? search)
+        {
+            var recipes = await db.Recipes
+                .OrderBy(r => r.Title)
+                .ToListAsync();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                recipes = recipes
+                    .Where(r =>
+                        r.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        (!string.IsNullOrEmpty(r.Description) && r.Description.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                        (!string.IsNullOrEmpty(r.OtherNotes) && r.OtherNotes.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                        r.Ingredients.Any(i => i.Contains(term, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+            }
+
+            ViewBag.Search = search;
+            return View(recipes);
+        }
 
         [HttpGet("home/{id:int}")]
         public async Task<IActionResult> Details(int id)

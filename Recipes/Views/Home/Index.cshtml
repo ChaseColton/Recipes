@@ -3,10 +3,11 @@
 @{
     ViewData["Title"] = "Recipes";
     bool isAdmin = AdminController.IsAdmin(Context.Session);
+    string? search = ViewBag.Search as string;
 }
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="mb-0">Recipes</h1>
         <div class="d-flex gap-2">
             @if (isAdmin)
@@ -19,16 +20,39 @@
         </div>
     </div>
 
-    @if (!Model.Any())
+    <form method="get" asp-controller="Home" asp-action="Index" class="mb-4" id="recipeSearchForm">
+        <div class="input-group">
+            <input type="text"
+                   id="recipeSearchInput"
+                   name="search"
+                   value="@search"
+                   class="form-control"
+                   placeholder="Filter by title, ingredient, or notes..."
+                   aria-label="Search recipes"
+                   autocomplete="off" />
+            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="button"
+                    id="clearSearchBtn"
+                    class="btn btn-outline-secondary @(string.IsNullOrWhiteSpace(search) ? "d-none" : "")">
+                Clear
+            </button>
+        </div>
+    </form>
+
+    <p id="noMatchesMsg" class="text-muted @(Model.Any() ? "d-none" : "")">
+        @(string.IsNullOrWhiteSpace(search)
+            ? "No recipes found."
+            : $"No recipes matched \"{search}\".")
+    </p>
+
+    @if (Model.Any())
     {
-        <p class="text-muted">No recipes found.</p>
-    }
-    else
-    {
-        <div class="row row-cols-1 row-cols-md-2 g-4">
+        <div class="row row-cols-1 row-cols-md-2 g-4" id="recipeGrid">
             @foreach (var recipe in Model)
             {
-                <div class="col">
+                var searchableText = $"{recipe.Title} {recipe.Description} {recipe.OtherNotes} {string.Join(" ", recipe.Ingredients)}".ToLowerInvariant();
+
+                <div class="col recipe-card-col" data-search="@searchableText">
                     <div class="card h-100 shadow-sm">
                         <div class="card-body d-flex flex-column">
                             <h5 class="card-title">@recipe.Title</h5>
@@ -50,3 +74,53 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const input = document.getElementById('recipeSearchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const cards = document.querySelectorAll('.recipe-card-col');
+            const noMatchesMsg = document.getElementById('noMatchesMsg');
+
+            if (!input) return;
+
+            function filterRecipes() {
+                const raw = input.value;
+                const term = raw.trim().toLowerCase();
+                let visibleCount = 0;
+
+                cards.forEach(card => {
+                    const haystack = card.dataset.search || '';
+                    const isMatch = !term || haystack.includes(term);
+                    card.classList.toggle('d-none', !isMatch);
+                    if (isMatch) visibleCount++;
+                });
+
+                clearBtn.classList.toggle('d-none', raw.length === 0);
+
+                if (visibleCount === 0) {
+                    noMatchesMsg.textContent = term
+                        ? `No recipes matched "${raw.trim()}".`
+                        : 'No recipes found.';
+                    noMatchesMsg.classList.remove('d-none');
+                } else {
+                    noMatchesMsg.classList.add('d-none');
+                }
+            }
+
+            input.addEventListener('input', filterRecipes);
+
+            clearBtn.addEventListener('click', () => {
+                input.value = '';
+                // If the page loaded with a server-filtered ?search= query, reload the full list
+                if (window.location.search.includes('search=')) {
+                    window.location.href = '@Url.Action("Index", "Home")';
+                    return;
+                }
+                filterRecipes();
+                input.focus();
+            });
+        })();
+    </script>
+}

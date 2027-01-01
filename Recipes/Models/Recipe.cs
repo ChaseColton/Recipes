@@ -6,8 +6,6 @@ namespace Recipes.Models
     {
         public int Id { get; set; }
 
-        public string? Slug { get; set; }
-
         [Required(ErrorMessage = "Please enter a recipe title.")]
         public string Title { get; set; } = string.Empty;
 

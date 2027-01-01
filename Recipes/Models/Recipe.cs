@@ -6,16 +6,15 @@ namespace Recipes.Models
     {
         public int Id { get; set; }
 
-        [Required]
-        public string Slug { get; set; } = string.Empty;
+        public string? Slug { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Please enter a recipe title.")]
         public string Title { get; set; } = string.Empty;
 
-        public string Description { get; set; } = string.Empty;
+        public string? Description { get; set; }
 
-        [Url]
-        public string ReferenceUrl { get; set; } = string.Empty;
+        [Url(ErrorMessage = "Please enter a valid URL starting with http:// or https://")]
+        public string? ReferenceUrl { get; set; }
 
         public List<string> Ingredients { get; set; } = [];
         public List<string> Steps { get; set; } = [];
